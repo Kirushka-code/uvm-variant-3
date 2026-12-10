@@ -3,7 +3,8 @@
 import argparse
 from pathlib import Path
 
-from src.isa import FIELD_NAMES, FORMATS, validate_fields
+from src.encoder import encode_program, format_bytes
+from src.isa import COMMAND_SIZE, FIELD_NAMES, FORMATS, validate_fields
 
 
 def parse_line(line: str) -> tuple[int, ...] | None:
@@ -45,22 +46,40 @@ def arguments() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("source", type=Path, help="Исходный файл программы")
     parser.add_argument("output", type=Path, help="Выходной двоичный файл")
-    parser.add_argument(
-        "--test", "--ir", action="store_true",
-        help="Вывести промежуточное представление",
+    modes = parser.add_mutually_exclusive_group()
+    modes.add_argument(
+        "--ir", action="store_true",
+        help="Вывести промежуточное представление (этап 1)",
+    )
+    modes.add_argument(
+        "--test", action="store_true",
+        help="Вывести машинный код в байтовом формате (этап 2)",
     )
     return parser
 
 
+def write_binary(output: Path, data: bytes, show_bytes: bool) -> None:
+    """Сохранить машинный код и вывести его размер и байты по запросу."""
+    output.parent.mkdir(parents=True, exist_ok=True)
+    output.write_bytes(data)
+    if show_bytes:
+        for start in range(0, len(data), COMMAND_SIZE):
+            print(format_bytes(data[start:start + COMMAND_SIZE]))
+    print(f"Размер двоичного файла: {len(data)} байт")
+
+
 def main() -> None:
-    """Прочитать исходный текст и вывести промежуточное представление."""
+    """Выполнить трансляцию в выбранном режиме командной строки."""
     parser = arguments()
     args = parser.parse_args()
     try:
         program = parse_program(args.source.read_text(encoding="utf-8-sig"))
-        if args.test:
+        if args.ir:
             for instruction in program:
                 print(format_fields(instruction))
+        else:
+            data = encode_program(program)
+            write_binary(args.output, data, args.test)
     except (OSError, ValueError) as error:
         parser.error(str(error))
 
