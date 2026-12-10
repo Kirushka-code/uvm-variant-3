@@ -3,13 +3,14 @@
 import argparse
 from pathlib import Path
 
+from src.alu import add
 from src.decoder import decode_instruction
 from src.isa import ADD, COMMAND_SIZE, LOAD, READ, WRITE
 from src.memory import Memory, dump_memory, validate_range
 
 
 def execute(memory: Memory, instruction: tuple[int, ...]) -> None:
-    """Выполнить базовую команду над памятью данных."""
+    """Выполнить команду УВМ над памятью данных."""
     opcode, *operands = instruction
     if opcode == LOAD:
         address, constant = operands
@@ -22,7 +23,7 @@ def execute(memory: Memory, instruction: tuple[int, ...]) -> None:
         source, pointer = operands
         memory.write(memory.read(pointer), memory.read(source))
     elif opcode == ADD:
-        raise ValueError("Команда add будет реализована на этапе 4")
+        add(memory, *operands)
     else:
         raise ValueError(f"Неизвестный код операции: {opcode}")
 
