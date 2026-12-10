@@ -28,6 +28,12 @@
 Устанавливать дополнительные библиотеки или отдельно собирать проект
 не нужно.
 
+Примеры запуска приведены для Windows (PowerShell) с использованием
+лаунчера `py`. Проверить версию интерпретатора можно командой `py --version`.
+Если в системе настроена команда `python`, её можно использовать вместо `py`.
+Скрипт `run.bat` сначала проверяет наличие подходящего Python через `py`,
+а при необходимости использует `python`.
+
 ## Язык ассемблера
 
 Одна команда на строку: мнемоника и десятичные аргументы через запятую.
@@ -44,7 +50,7 @@
 ## Этап 1. Промежуточное представление
 
 ```bat
-python -m src.assembler examples/spec.asm output/spec.bin --ir
+py -m src.assembler examples/spec.asm output/spec.bin --ir
 ```
 
 ```text
@@ -73,7 +79,7 @@ A=17, B=30, C=303, D=705, E=841
 Тестирование машинного представления:
 
 ```bat
-python -m src.assembler examples/spec.asm output/spec.bin --test
+py -m src.assembler examples/spec.asm output/spec.bin --test
 ```
 
 Результат:
@@ -90,7 +96,7 @@ python -m src.assembler examples/spec.asm output/spec.bin --test
 Для обычного ассемблирования без вывода байтов используется команда:
 
 ```bat
-python -m src.assembler examples/spec.asm output/spec.bin
+py -m src.assembler examples/spec.asm output/spec.bin
 ```
 
 Первый аргумент — исходный файл, второй — выходной двоичный файл.
@@ -117,8 +123,8 @@ python -m src.assembler examples/spec.asm output/spec.bin
 а запись — по косвенному адресу.
 
 ```bat
-python -m src.assembler examples/copy.asm output/copy.bin
-python -m src.interpreter output/copy.bin output/copy.csv 100 109
+py -m src.assembler examples/copy.asm output/copy.bin
+py -m src.interpreter output/copy.bin output/copy.csv 100 109
 ```
 
 Аргументы интерпретатора: путь к бинарному файлу, путь к CSV-дампу,
@@ -136,6 +142,7 @@ python -m src.interpreter output/copy.bin output/copy.csv 100 109
 | 104 | 90 | 109 | 90 |
 
 Оба массива совпадают. Исходный массив не изменяется.
+Для просмотра дампа в PowerShell: `Get-Content output/copy.csv`.
 
 ## Этап 4. Арифметико-логическое устройство
 
@@ -148,8 +155,8 @@ python -m src.interpreter output/copy.bin output/copy.csv 100 109
 и с неинициализированной (нулевой) ячейкой памяти.
 
 ```bat
-python -m src.assembler examples/add.asm output/add.bin
-python -m src.interpreter output/add.bin output/add.csv 200 205
+py -m src.assembler examples/add.asm output/add.bin
+py -m src.interpreter output/add.bin output/add.csv 200 205
 ```
 
 Результат выполнения (6 команд, 84 байта):
@@ -163,6 +170,7 @@ python -m src.interpreter output/add.bin output/add.csv 200 205
 | 204 | 0 | Неинициализированная ячейка |
 | 205 | 25 | Результат 25 + 0 |
 
+Для просмотра дампа в PowerShell: `Get-Content output/add.csv`.
 Предыдущие режимы ассемблера и пример копирования остаются доступны.
 
 ## Этап 5. Выполнение тестовой задачи
@@ -191,8 +199,8 @@ add 4, 304, 10, 309
 ### Пример 1. Положительные числа
 
 ```bat
-python -m src.assembler examples/vector_1.asm output/vector_1.bin
-python -m src.interpreter output/vector_1.bin output/vector_1.csv 300 309
+py -m src.assembler examples/vector_1.asm output/vector_1.bin
+py -m src.interpreter output/vector_1.bin output/vector_1.csv 300 309
 ```
 
 | Первый вектор | Второй вектор до выполнения | Второй вектор после выполнения |
@@ -206,8 +214,8 @@ python -m src.interpreter output/vector_1.bin output/vector_1.csv 300 309
 ### Пример 2. Нулевые элементы
 
 ```bat
-python -m src.assembler examples/vector_2.asm output/vector_2.bin
-python -m src.interpreter output/vector_2.bin output/vector_2.csv 300 309
+py -m src.assembler examples/vector_2.asm output/vector_2.bin
+py -m src.interpreter output/vector_2.bin output/vector_2.csv 300 309
 ```
 
 | Первый вектор | Второй вектор до выполнения | Второй вектор после выполнения |
@@ -221,8 +229,8 @@ python -m src.interpreter output/vector_2.bin output/vector_2.csv 300 309
 ### Пример 3. Большие целые числа
 
 ```bat
-python -m src.assembler examples/vector_3.asm output/vector_3.bin
-python -m src.interpreter output/vector_3.bin output/vector_3.csv 300 309
+py -m src.assembler examples/vector_3.asm output/vector_3.bin
+py -m src.interpreter output/vector_3.bin output/vector_3.csv 300 309
 ```
 
 | Первый вектор | Второй вектор до выполнения | Второй вектор после выполнения |
@@ -261,15 +269,18 @@ run.bat test
 ```
 
 В PowerShell скрипт запускается командой `.\run.bat test`.
-Без скрипта: `python -m unittest discover -s tests -v`.
+Без скрипта: `py -m unittest discover -s tests -v`.
 
 В проекте предусмотрено 26 тестов: 4 для разбора команд, 5 для машинного
 кода, 10 для интерпретатора и памяти, 4 для АЛУ и 3 для сложения векторов.
 Отдельно выполнить тесты пятого этапа можно командой:
 
 ```bat
-python -m unittest discover -s tests -p test_vectors.py -v
+py -m unittest discover -s tests -p test_vectors.py -v
 ```
+
+Итоговое тестирование на Windows в терминале PyCharm с Python 3.13.3:
+все 26 тестов успешно пройдены за 1,272 секунды (`OK`).
 
 Итоговая версия поддерживает демонстрацию всех пяти этапов без
 переключения между коммитами.

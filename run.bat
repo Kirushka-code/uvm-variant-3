@@ -1,8 +1,12 @@
 @echo off
 cd /d "%~dp0"
+setlocal
+set "PYTHON=py"
+py -c "import sys; sys.exit(sys.version_info < (3, 10))" >nul 2>&1
+if errorlevel 1 set "PYTHON=python"
 if /i "%~1"=="test" (
-    python -m unittest discover -s tests -v
+    %PYTHON% -m unittest discover -s tests -v
 ) else (
-    python -m src.%*
+    %PYTHON% -m src.%*
 )
 exit /b %errorlevel%
