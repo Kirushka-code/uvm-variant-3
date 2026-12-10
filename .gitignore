@@ -1,0 +1,15 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+.idea/
+.vscode/
+*.bin
+*.csv
+*.pdf
+*.zip
+*.exe
+build/
+dist/
+output/
